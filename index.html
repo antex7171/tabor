@@ -6,363 +6,861 @@
   <title>Tabor Bingo</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    * { box-sizing: border-box; }
+    :root {
+      --bg-deep: #070d1c;
+      --bg-panel: #0e1830;
+      --bg-card: #13203d;
+      --border: #1e325c;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-blue: #2563eb;
+      --accent-cyan: #38bdf8;
+      --accent-green: #22c55e;
+      --accent-amber: #f59e0b;
+      --accent-red: #ef4444;
+    }
+
+    * { box-sizing: border-box; user-select: none; }
+
     body {
-      font-family: sans-serif;
-      background: #101828;
-      color: #fff;
-      text-align: center;
       margin: 0;
-      padding: 12px;
+      padding: 10px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #101e3d 0%, var(--bg-deep) 65%);
+      color: var(--text-main);
+      min-height: 100vh;
     }
-    h2 { margin: 4px 0; color: #facc15; font-size: 24px; }
-    #greeting { font-size: 14px; color: #94a3b8; margin-bottom: 8px; }
-    .room-bar {
+
+    .app-wrap {
+      max-width: 460px;
+      margin: 0 auto;
+    }
+
+    /* Top Header */
+    .top-bar {
       display: flex;
-      justify-content: center;
+      align-items: center;
+      justify-content: space-between;
       gap: 6px;
+      background: rgba(14, 24, 48, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 10px;
       margin-bottom: 8px;
     }
-    .room-bar input {
-      width: 110px;
-      padding: 6px 10px;
-      border-radius: 8px;
-      border: 1px solid #334155;
-      background: #1e293b;
-      color: #fff;
-      font-weight: bold;
-      text-align: center;
-      text-transform: uppercase;
-    }
-    .room-bar button {
-      padding: 6px 12px;
-      font-size: 13px;
-      margin: 0;
-      background: #a855f7;
-      color: #fff;
-    }
-    #ball {
-      font-size: 28px;
-      font-weight: bold;
-      background: #ef4444;
-      width: 68px;
-      height: 68px;
-      line-height: 68px;
-      border-radius: 50%;
-      margin: 8px auto;
-      box-shadow: 0 0 15px rgba(239, 68, 68, 0.5);
-    }
-    #history {
+
+    .brand {
       display: flex;
-      justify-content: center;
-      gap: 6px;
-      min-height: 30px;
-      margin-bottom: 8px;
-    }
-    .hist-ball {
-      background: #334155;
-      color: #f8fafc;
-      font-size: 12px;
-      font-weight: bold;
-      padding: 5px 8px;
-      border-radius: 12px;
-    }
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-    button {
-      background: #22c55e;
-      color: #000;
-      border: none;
-      padding: 10px 14px;
+      align-items: center;
+      gap: 7px;
+      font-weight: 800;
       font-size: 14px;
-      font-weight: bold;
-      border-radius: 10px;
+      white-space: nowrap;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #facc15, #f97316);
+      color: #090d16;
+      font-weight: 900;
+      font-size: 11px;
+      padding: 4px 6px;
+      border-radius: 8px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      background: #172544;
+      color: #e2e8f0;
+      border: 1px solid #2b4375;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
       cursor: pointer;
     }
-    button.secondary { background: #38bdf8; }
-    button.auto-off { background: #f59e0b; }
-    button.auto-on { background: #ef4444; color: #fff; }
-    button.share { background: #facc15; width: 100%; max-width: 340px; margin-top: 8px; display: none; }
-    .board {
+
+    .lang-toggle {
+      display: flex;
+      background: #091122;
+      border: 1px solid #243963;
+      border-radius: 999px;
+      overflow: hidden;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .lang-toggle button {
+      background: transparent;
+      color: #94a3b8;
+      border: none;
+      padding: 5px 8px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .lang-toggle button.active {
+      background: #16a34a;
+      color: #fff;
+    }
+
+    .menu-btn {
+      background: transparent;
+      color: #cbd5e1;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    /* Meta Row */
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      padding: 4px 6px 8px;
+      color: #cbd5e1;
+    }
+
+    .status-connected { color: #22c55e; font-weight: 700; }
+    .balance-val { font-weight: 800; color: #fff; }
+    .game-id { color: #94a3b8; font-size: 11px; }
+
+    /* Stats Row */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr) auto;
+      gap: 6px;
+      margin-bottom: 10px;
+      align-items: stretch;
+    }
+
+    .stat-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 4px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .stat-value {
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .sound-btn {
+      background: #172544;
+      border: 1px solid #2b4375;
+      border-radius: 10px;
+      width: 36px;
+      color: #60a5fa;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Main Two-Column Arena */
+    .arena {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+
+    /* Left 1-75 Master Board */
+    .master-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 6px;
+    }
+
+    .bingo-cols {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
+      text-align: center;
+      font-weight: 800;
+      font-size: 12px;
+      color: #93c5fd;
+      margin-bottom: 6px;
+    }
+
+    .master-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+
+    .m-num {
+      background: #17243f;
+      color: #cbd5e1;
+      border-radius: 6px;
+      padding: 5px 0;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .m-num.called-b { background: #2563eb; color: #fff; }
+    .m-num.called-i { background: #ef4444; color: #fff; }
+    .m-num.called-n { background: #e2e8f0; color: #0f172a; }
+    .m-num.called-g { background: #22c55e; color: #052e16; }
+    .m-num.called-o { background: #f59e0b; color: #1c1917; }
+    .m-num.latest { outline: 2px solid #fff; transform: scale(1.05); }
+
+    /* Right Caller & Round Panel */
+    .right-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .caller-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 6px;
-      max-width: 340px;
-      margin: 10px auto;
+      padding-top: 4px;
     }
-    .header {
-      font-weight: bold;
-      color: #facc15;
-      padding: 6px 0;
+
+    .recent-balls {
+      display: flex;
+      gap: 5px;
+      align-items: center;
     }
-    .cell {
-      background: #1e293b;
-      padding: 13px 0;
-      border-radius: 8px;
-      font-weight: bold;
-      font-size: 16px;
-      user-select: none;
-      transition: transform 0.1s, background 0.15s;
+
+    .mini-ball {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      line-height: 1.05;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.35);
     }
-    .cell:active { transform: scale(0.94); }
-    .cell.marked {
-      background: #22c55e;
-      color: #000;
+
+    .mini-ball span:first-child { font-size: 8px; opacity: 0.9; }
+    .mini-ball span:last-child { font-size: 12px; }
+
+    .ball-B { background: radial-gradient(circle at 30% 30%, #60a5fa, #1d4ed8); color: #fff; }
+    .ball-I { background: radial-gradient(circle at 30% 30%, #f87171, #dc2626); color: #fff; }
+    .ball-N { background: radial-gradient(circle at 30% 30%, #ffffff, #cbd5e1); color: #0f172a; }
+    .ball-G { background: radial-gradient(circle at 30% 30%, #4ade80, #16a34a); color: #052e16; }
+    .ball-O { background: radial-gradient(circle at 30% 30%, #fbbf24, #d97706); color: #1c1917; }
+
+    .main-orb {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #93c5fd, #2563eb 60%, #1e3a8a);
+      box-shadow: 0 0 24px rgba(59, 130, 246, 0.65);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 900;
+      flex-shrink: 0;
     }
-    #status {
+
+    .main-orb .orb-letter { font-size: 12px; letter-spacing: 1px; }
+    .main-orb .orb-num { font-size: 24px; line-height: 1.05; }
+
+    .info-card {
+      background: linear-gradient(180deg, rgba(69, 39, 20, 0.55), rgba(24, 24, 38, 0.92));
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 14px;
+      padding: 14px 12px;
+      min-height: 150px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .info-title {
+      color: #fbbf24;
+      font-weight: 800;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .info-sub {
+      color: #e2e8f0;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    /* Player Card & Controls */
+    .card-strip {
+      margin-top: 10px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mini-grid-icon {
+      display: grid;
+      grid-template-columns: repeat(5, 4px);
+      gap: 2px;
+    }
+
+    .mini-grid-icon i {
+      width: 4px;
+      height: 4px;
+      background: #475569;
+      border-radius: 1px;
+      display: block;
+    }
+
+    .mini-grid-icon i.hit { background: #22c55e; }
+
+    .player-board-wrap {
       margin-top: 8px;
-      font-size: 17px;
-      font-weight: bold;
-      color: #facc15;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+    }
+
+    .player-board {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .p-cell {
+      background: #172544;
+      border: 1px solid #263b66;
+      border-radius: 8px;
+      padding: 9px 0;
+      text-align: center;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .p-cell.marked {
+      background: #22c55e;
+      color: #052e16;
+      border-color: #4ade80;
+    }
+
+    .p-cell.free {
+      background: #0284c7;
+      color: #fff;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .refresh-btn {
+      flex: 1;
+      background: linear-gradient(90deg, #2563eb, #3b82f6);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .draw-btn {
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .stake-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 20;
+    }
+
+    .stake-modal.open { display: flex; }
+
+    .modal-box {
+      background: #0f1b36;
+      border: 1px solid #2c477a;
+      border-radius: 14px;
+      padding: 16px;
+      width: 100%;
+      max-width: 320px;
+      text-align: center;
+    }
+
+    .stake-options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .stake-opt {
+      background: #172544;
+      color: #fff;
+      border: 1px solid #2e4a80;
+      border-radius: 10px;
+      padding: 10px 6px;
+      font-weight: 800;
+      cursor: pointer;
     }
   </style>
 </head>
 <body>
-  <h2>Tabor Bingo</h2>
-  <div id="greeting">Welcome, Player!</div>
+  <div class="app-wrap">
+    <!-- Top Header -->
+    <div class="top-bar">
+      <div class="brand">
+        <span class="brand-badge">75</span>
+        <span id="brandTitle">Tabor Bingo</span>
+      </div>
+      <div class="top-actions">
+        <button class="pill-btn" id="stakeBtn" onclick="openStakeModal()">Choose Stake</button>
+        <div class="lang-toggle">
+          <button id="btnEn" class="active" onclick="setLang('en')">English</button>
+          <button id="btnAm" onclick="setLang('am')">አማርኛ</button>
+        </div>
+        <button class="menu-btn" onclick="newRound()">☰</button>
+      </div>
+    </div>
 
-  <div class="room-bar">
-    <input id="roomInput" type="text" maxlength="10" placeholder="ROOM CODE" value="TABOR1" />
-    <button onclick="joinRoom()">Sync Room</button>
+    <!-- Status / Balance / Game ID -->
+    <div class="meta-row">
+      <span class="status-connected" id="connText">Connected</span>
+      <span><span id="balLabel">Balance</span> <span class="balance-val" id="balVal">10 ETB</span></span>
+      <span class="game-id">Game ID <span id="gameId">8UYGQSD8</span></span>
+    </div>
+
+    <!-- 4 Stat Boxes + Sound Button -->
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-label" id="derashLabel">Derash</div>
+        <div class="stat-value" id="derashVal">702 ETB</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label" id="playersLabel">Players</div>
+        <div class="stat-value" id="playersVal">78</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label" id="stakeLabel">Stake</div>
+        <div class="stat-value" id="stakeVal">10 ETB</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label" id="callLabel">Call</div>
+        <div class="stat-value" id="callVal">0/75</div>
+      </div>
+      <button class="sound-btn" id="soundBtn" onclick="toggleSound()">🔊</button>
+    </div>
+
+    <!-- Main 1-75 Grid + Caller Panel -->
+    <div class="arena">
+      <div class="master-panel">
+        <div class="bingo-cols">
+          <span>B</span><span>I</span><span>N</span><span>G</span><span>O</span>
+        </div>
+        <div class="master-grid" id="masterGrid"></div>
+      </div>
+
+      <div class="right-panel">
+        <div class="caller-top">
+          <div class="recent-balls" id="recentBalls"></div>
+          <div class="main-orb" id="mainOrb">
+            <span class="orb-letter" id="orbLetter">B</span>
+            <span class="orb-num" id="orbNum">--</span>
+          </div>
+        </div>
+
+        <div class="info-card" id="infoCard">
+          <div class="info-title" id="infoTitle">You have no cards in this round.</div>
+          <div class="info-sub" id="infoSub">
+            This game has already started. Stay here, and you can pick cards as soon as the next game opens.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card Selector Strip -->
+    <div class="card-strip" onclick="toggleMyCard()">
+      <div class="mini-grid-icon" id="miniCardIcon"></div>
+      <span style="font-size:12px;font-weight:700;" id="cardStripLabel">1 ዝግ</span>
+      <span style="font-size:11px;color:#94a3b8;" id="toggleCardHint">Tap card</span>
+    </div>
+
+    <!-- Collapsible Player Card -->
+    <div class="player-board-wrap" id="playerBoardWrap" style="display:none;">
+      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#93c5fd;">
+        <span>B</span><span>I</span><span>N</span><span>G</span><span>O</span>
+      </div>
+      <div class="player-board" id="playerBoard"></div>
+    </div>
+
+    <!-- Bottom Refresh & Draw Controls -->
+    <div class="action-row">
+      <button class="refresh-btn" id="refreshBtn" onclick="newRound()">Refresh</button>
+      <button class="draw-btn" id="drawBtn" onclick="callNextBall()">Call Ball</button>
+    </div>
   </div>
 
-  <div id="ball">--</div>
-  <div id="history"></div>
-
-  <div class="controls">
-    <button onclick="drawBall()">Draw Number</button>
-    <button id="autoBtn" class="auto-off" onclick="toggleAuto()">Auto: OFF</button>
-    <button class="secondary" onclick="newCard()">New Card</button>
+  <!-- Stake Modal -->
+  <div class="stake-modal" id="stakeModal">
+    <div class="modal-box">
+      <div style="font-weight:800;font-size:15px;" id="modalTitle">Choose Stake</div>
+      <div class="stake-options">
+        <button class="stake-opt" onclick="selectStake(10)">10 ETB</button>
+        <button class="stake-opt" onclick="selectStake(25)">25 ETB</button>
+        <button class="stake-opt" onclick="selectStake(50)">50 ETB</button>
+      </div>
+      <button class="pill-btn" onclick="closeStakeModal()">Close</button>
+    </div>
   </div>
-
-  <div class="board" id="board"></div>
-  <div id="status">Tap numbers as they are called!</div>
-  <button id="shareBtn" class="share" onclick="shareWin()">Share BINGO Win in Chat</button>
 
   <script>
     const tg = window.Telegram && Telegram.WebApp ? Telegram.WebApp : null;
     if (tg) {
       tg.ready();
       tg.expand();
-      const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
-      if (user && user.first_name) {
-        document.getElementById("greeting").textContent = "Welcome, " + user.first_name + "!";
-      }
     }
 
-    function haptic(type) {
-      if (tg && tg.HapticFeedback) {
-        if (type === "win") tg.HapticFeedback.notificationOccurred("success");
-        else tg.HapticFeedback.impactOccurred("light");
+    const i18n = {
+      en: {
+        brand: "Tabor Bingo",
+        chooseStake: "Choose Stake",
+        connected: "Connected",
+        balance: "Balance",
+        derash: "Derash",
+        players: "Players",
+        stake: "Stake",
+        call: "Call",
+        noCardsTitle: "You have no cards in this round.",
+        noCardsSub: "This game has already started. Stay here, and you can pick cards as soon as the next game opens.",
+        bingoTitle: "BINGO! You Win!",
+        bingoSub: "5 in a row completed! Tap Refresh to start a new round.",
+        refresh: "Refresh",
+        callBall: "Call Ball",
+        cardLabel: "1 Card"
+      },
+      am: {
+        brand: "ታቦር ቢንጎ",
+        chooseStake: "መወራረጃ ይምረጡ",
+        connected: "ተገናኝቷል",
+        balance: "ቀሪ ሂሳብ",
+        derash: "ደራሽ",
+        players: "ተጫዋቾች",
+        stake: "መወራረጃ",
+        call: "ጥሪ",
+        noCardsTitle: "በዚህ ዙር ምንም ካርድ የለዎትም።",
+        noCardsSub: "ጨዋታው ቀድሞ ተጀምሯል። እዚህ ይቆዩ፤ ቀጣዩ ጨዋታ ሲከፈት ካርድ መምረጥ ይችላሉ።",
+        bingoTitle: "ቢንጎ! አሸንፈዋል!",
+        bingoSub: "በአንድ መስመር 5 ቁጥሮች ተሟልተዋል። አዲስ ዙር ለመጀመር Refresh ይጫኑ።",
+        refresh: "አድስ",
+        callBall: "ቁጥር ጥራ",
+        cardLabel: "1 ካርድ"
       }
+    };
+
+    let lang = "en";
+    let soundOn = true;
+    let stake = 10;
+    let balance = 10;
+    let players = 78;
+    let pool = [];
+    let called = [];
+    let playerGrid = [];
+    let markedGrid = [];
+    let hasJoinedCard = false;
+    let wonRound = false;
+
+    function letterFor(n) {
+      return ["B", "I", "N", "G", "O"][Math.floor((n - 1) / 15)];
     }
 
-    function playTone(freq, duration) {
+    function beep(freq = 520, dur = 0.09) {
+      if (!soundOn) return;
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.frequency.value = freq;
-        osc.type = "sine";
-        gain.gain.setValueAtTime(0.15, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start();
-        osc.stop(ctx.currentTime + duration);
+        osc.stop(ctx.currentTime + dur);
       } catch (e) {}
     }
 
-    // Deterministic seeded RNG so all players entering the same Room Code get identical draws
-    function hashSeed(str) {
-      let h = 2166136261;
-      for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      return h >>> 0;
+    function setLang(nextLang) {
+      lang = nextLang;
+      document.getElementById("btnEn").classList.toggle("active", lang === "en");
+      document.getElementById("btnAm").classList.toggle("active", lang === "am");
+      const t = i18n[lang];
+      document.getElementById("brandTitle").textContent = t.brand;
+      document.getElementById("stakeBtn").textContent = t.chooseStake;
+      document.getElementById("modalTitle").textContent = t.chooseStake;
+      document.getElementById("connText").textContent = t.connected;
+      document.getElementById("balLabel").textContent = t.balance;
+      document.getElementById("derashLabel").textContent = t.derash;
+      document.getElementById("playersLabel").textContent = t.players;
+      document.getElementById("stakeLabel").textContent = t.stake;
+      document.getElementById("callLabel").textContent = t.call;
+      document.getElementById("refreshBtn").textContent = t.refresh;
+      document.getElementById("drawBtn").textContent = t.callBall;
+      document.getElementById("cardStripLabel").textContent = t.cardLabel;
+      updateInfoBanner();
     }
 
-    function seededShuffle(arr, seedStr) {
-      let s = hashSeed(seedStr);
-      const a = arr.slice();
-      for (let i = a.length - 1; i > 0; i--) {
-        s = (s * 1664525 + 1013904223) >>> 0;
-        const j = s % (i + 1);
-        [a[i], a[j]] = [a[j], a[i]];
-      }
-      return a;
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById("soundBtn").textContent = soundOn ? "🔊" : "🔇";
+      beep(soundOn ? 640 : 280, 0.08);
     }
 
-    function randomShuffle(arr) {
-      const a = arr.slice();
-      for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
-      }
-      return a;
+    function openStakeModal() {
+      document.getElementById("stakeModal").classList.add("open");
     }
 
-    let pool = [];
-    let drawnHistory = [];
-    let grid = [];
-    let marked = [];
-    let autoTimer = null;
-    let hasWon = false;
-
-    function formatBall(n) {
-      const letters = ["B", "I", "N", "G", "O"];
-      return letters[Math.floor((n - 1) / 15)] + n;
+    function closeStakeModal() {
+      document.getElementById("stakeModal").classList.remove("open");
     }
 
-    function renderHistory() {
-      const el = document.getElementById("history");
-      el.innerHTML = "";
-      drawnHistory.slice(0, 5).forEach(label => {
-        const span = document.createElement("span");
-        span.className = "hist-ball";
-        span.textContent = label;
-        el.appendChild(span);
-      });
+    function selectStake(val) {
+      stake = val;
+      closeStakeModal();
+      newRound();
     }
 
-    function resetDraws() {
-      const code = (document.getElementById("roomInput").value || "TABOR1").trim().toUpperCase();
-      const base = Array.from({ length: 75 }, (_, i) => i + 1);
-      pool = seededShuffle(base, code);
-      drawnHistory = [];
-      document.getElementById("ball").textContent = "--";
-      renderHistory();
+    function randomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let out = "";
+      for (let i = 0; i < 8; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
     }
 
-    function joinRoom() {
-      stopAuto();
-      resetDraws();
-      haptic("tap");
-      playTone(520, 0.12);
-      const code = (document.getElementById("roomInput").value || "TABOR1").trim().toUpperCase();
-      document.getElementById("status").textContent = "Synced to Room: " + code;
-    }
-
-    function newCard() {
-      hasWon = false;
-      document.getElementById("shareBtn").style.display = "none";
-      document.getElementById("status").textContent = "Tap numbers as they are called!";
-      grid = Array.from({ length: 5 }, () => Array(5).fill(0));
-      marked = Array.from({ length: 5 }, () => Array(5).fill(false));
-
-      for (let c = 0; c < 5; c++) {
-        const nums = randomShuffle(Array.from({ length: 15 }, (_, i) => c * 15 + i + 1)).slice(0, 5);
-        for (let r = 0; r < 5; r++) {
-          grid[r][c] = nums[r];
+    function buildMasterGrid() {
+      const container = document.getElementById("masterGrid");
+      container.innerHTML = "";
+      // Column-major 1..75 arranged in 15 rows x 5 columns
+      for (let row = 0; row < 15; row++) {
+        for (let col = 0; col < 5; col++) {
+          const num = col * 15 + row + 1;
+          const cell = document.createElement("div");
+          cell.className = "m-num";
+          cell.id = "m-" + num;
+          cell.textContent = num;
+          container.appendChild(cell);
         }
       }
-      grid[2][2] = "FREE";
-      marked[2][2] = true;
-      haptic("tap");
-      render();
     }
 
-    function render() {
-      const board = document.getElementById("board");
+    function buildPlayerCard() {
+      playerGrid = Array.from({ length: 5 }, () => Array(5).fill(0));
+      markedGrid = Array.from({ length: 5 }, () => Array(5).fill(false));
+      for (let c = 0; c < 5; c++) {
+        const colNums = Array.from({ length: 15 }, (_, i) => c * 15 + i + 1)
+          .sort(() => Math.random() - 0.5)
+          .slice(0, 5);
+        for (let r = 0; r < 5; r++) {
+          playerGrid[r][c] = colNums[r];
+        }
+      }
+      playerGrid[2][2] = "FREE";
+      markedGrid[2][2] = true;
+      renderPlayerCard();
+    }
+
+    function renderPlayerCard() {
+      const board = document.getElementById("playerBoard");
+      const mini = document.getElementById("miniCardIcon");
       board.innerHTML = "";
-      ["B", "I", "N", "G", "O"].forEach(letter => {
-        const h = document.createElement("div");
-        h.className = "header";
-        h.textContent = letter;
-        board.appendChild(h);
-      });
+      mini.innerHTML = "";
 
       for (let r = 0; r < 5; r++) {
         for (let c = 0; c < 5; c++) {
+          const isFree = playerGrid[r][c] === "FREE";
+          const isMarked = markedGrid[r][c];
+
           const cell = document.createElement("div");
-          cell.className = "cell" + (marked[r][c] ? " marked" : "");
-          cell.textContent = grid[r][c];
+          cell.className = "p-cell" + (isFree ? " free" : "") + (isMarked ? " marked" : "");
+          cell.textContent = playerGrid[r][c];
           cell.onclick = () => {
-            if (grid[r][c] === "FREE") return;
-            marked[r][c] = !marked[r][c];
-            haptic("tap");
-            playTone(marked[r][c] ? 660 : 330, 0.08);
-            render();
-            checkWin();
+            if (isFree) return;
+            markedGrid[r][c] = !markedGrid[r][c];
+            beep(markedGrid[r][c] ? 700 : 340, 0.07);
+            renderPlayerCard();
+            checkBingo();
           };
           board.appendChild(cell);
+
+          const dot = document.createElement("i");
+          if (isMarked) dot.className = "hit";
+          mini.appendChild(dot);
         }
       }
     }
 
-    function drawBall() {
-      if (pool.length === 0) {
-        stopAuto();
-        document.getElementById("status").textContent = "All 75 numbers drawn!";
-        return;
+    function toggleMyCard() {
+      const wrap = document.getElementById("playerBoardWrap");
+      const isHidden = wrap.style.display === "none";
+      wrap.style.display = isHidden ? "block" : "none";
+      if (isHidden) {
+        hasJoinedCard = true;
+        updateInfoBanner();
       }
-      const n = pool.pop();
-      const label = formatBall(n);
-      document.getElementById("ball").textContent = label;
-      drawnHistory.unshift(label);
-      renderHistory();
-      haptic("tap");
-      playTone(440, 0.1);
     }
 
-    function toggleAuto() {
-      if (autoTimer) {
-        stopAuto();
+    function updateInfoBanner() {
+      const t = i18n[lang];
+      const titleEl = document.getElementById("infoTitle");
+      const subEl = document.getElementById("infoSub");
+      if (wonRound) {
+        titleEl.textContent = t.bingoTitle;
+        subEl.textContent = t.bingoSub;
+      } else if (!hasJoinedCard) {
+        titleEl.textContent = t.noCardsTitle;
+        subEl.textContent = t.noCardsSub;
       } else {
-        const btn = document.getElementById("autoBtn");
-        btn.textContent = "Auto: ON (3s)";
-        btn.className = "auto-on";
-        drawBall();
-        autoTimer = setInterval(drawBall, 3000);
+        titleEl.textContent = lang === "en" ? "Card Active in Round" : "በዚህ ዙር ካርድ ገብቷል";
+        subEl.textContent = lang === "en"
+          ? "Tap called numbers on your 5x5 card to mark them and get 5 in a row."
+          : "የተጠሩ ቁጥሮችን በ5x5 ካርድዎ ላይ ይንኩ እና በአንድ መስመር 5 ያሟሉ።";
       }
     }
 
-    function stopAuto() {
-      if (autoTimer) {
-        clearInterval(autoTimer);
-        autoTimer = null;
+    function renderCaller() {
+      const latest = called[called.length - 1];
+      const recentSlice = called.slice(-4, -1).reverse();
+
+      const recentEl = document.getElementById("recentBalls");
+      recentEl.innerHTML = "";
+      recentSlice.forEach(n => {
+        const l = letterFor(n);
+        const div = document.createElement("div");
+        div.className = "mini-ball ball-" + l;
+        div.innerHTML = `<span>${l}</span><span>${n}</span>`;
+        recentEl.appendChild(div);
+      });
+
+      const orbLetter = document.getElementById("orbLetter");
+      const orbNum = document.getElementById("orbNum");
+      const mainOrb = document.getElementById("mainOrb");
+
+      if (!latest) {
+        orbLetter.textContent = "B";
+        orbNum.textContent = "--";
+        mainOrb.style.background = "radial-gradient(circle at 35% 30%, #93c5fd, #2563eb 60%, #1e3a8a)";
+      } else {
+        const l = letterFor(latest);
+        orbLetter.textContent = l;
+        orbNum.textContent = latest;
+        const palette = {
+          B: "radial-gradient(circle at 35% 30%, #60a5fa, #1d4ed8 65%, #1e3a8a)",
+          I: "radial-gradient(circle at 35% 30%, #fca5a5, #ef4444 65%, #991b1b)",
+          N: "radial-gradient(circle at 35% 30%, #ffffff, #e2e8f0 65%, #94a3b8)",
+          G: "radial-gradient(circle at 35% 30%, #86efac, #22c55e 65%, #166534)",
+          O: "radial-gradient(circle at 35% 30%, #fde047, #f59e0b 65%, #92400e)"
+        };
+        mainOrb.style.background = palette[l];
+        mainOrb.style.color = l === "N" ? "#0f172a" : "#ffffff";
       }
-      const btn = document.getElementById("autoBtn");
-      btn.textContent = "Auto: OFF";
-      btn.className = "auto-off";
+
+      document.getElementById("callVal").textContent = `${called.length}/75`;
+      const derash = Math.round(players * stake * 0.9);
+      document.getElementById("derashVal").textContent = `${derash} ETB`;
+      document.getElementById("playersVal").textContent = players;
+      document.getElementById("stakeVal").textContent = `${stake} ETB`;
+      document.getElementById("balVal").textContent = `${balance} ETB`;
     }
 
-    function checkWin() {
+    function callNextBall() {
+      if (pool.length === 0 || wonRound) return;
+      const num = pool.pop();
+      called.push(num);
+      const l = letterFor(num).toLowerCase();
+
+      document.querySelectorAll(".m-num.latest").forEach(el => el.classList.remove("latest"));
+      const cell = document.getElementById("m-" + num);
+      if (cell) {
+        cell.classList.add("called-" + l, "latest");
+      }
+
+      beep(580, 0.09);
+      renderCaller();
+    }
+
+    function checkBingo() {
       let win = false;
       for (let i = 0; i < 5; i++) {
-        if (marked[i].every(Boolean)) win = true;
-        if ([0, 1, 2, 3, 4].every(r => marked[r][i])) win = true;
+        if (markedGrid[i].every(Boolean)) win = true;
+        if ([0, 1, 2, 3, 4].every(r => markedGrid[r][i])) win = true;
       }
-      if ([0, 1, 2, 3, 4].every(i => marked[i][i])) win = true;
-      if ([0, 1, 2, 3, 4].every(i => marked[i][4 - i])) win = true;
-      if (win && !hasWon) {
-        hasWon = true;
-        stopAuto();
-        haptic("win");
-        playTone(523, 0.12);
-        setTimeout(() => playTone(659, 0.12), 130);
-        setTimeout(() => playTone(784, 0.25), 260);
-        document.getElementById("status").textContent = "BINGO! You Win!";
-        document.getElementById("shareBtn").style.display = "inline-block";
+      if ([0, 1, 2, 3, 4].every(i => markedGrid[i][i])) win = true;
+      if ([0, 1, 2, 3, 4].every(i => markedGrid[i][4 - i])) win = true;
+
+      if (win && !wonRound) {
+        wonRound = true;
+        const prize = Math.round(players * stake * 0.9);
+        balance += prize;
+        beep(784, 0.2);
+        updateInfoBanner();
+        renderCaller();
       }
     }
 
-    function shareWin() {
-      const code = (document.getElementById("roomInput").value || "TABOR1").trim().toUpperCase();
-      const text = encodeURIComponent("BINGO! I just won in Tabor Bingo (Room " + code + ")! Play here: https://t.me/Bestbingobbbot");
-      const url = "https://t.me/share/url?url=" + encodeURIComponent("https://t.me/Bestbingobbbot") + "&text=" + text;
-      if (tg) tg.openTelegramLink(url);
-      else window.open(url, "_blank");
+    function newRound() {
+      wonRound = false;
+      hasJoinedCard = false;
+      document.getElementById("playerBoardWrap").style.display = "none";
+      document.getElementById("gameId").textContent = randomCode();
+      players = 65 + Math.floor(Math.random() * 25);
+      called = [];
+      pool = Array.from({ length: 75 }, (_, i) => i + 1).sort(() => Math.random() - 0.5);
+      buildMasterGrid();
+      buildPlayerCard();
+      updateInfoBanner();
+      renderCaller();
     }
 
-    resetDraws();
-    newCard();
+    newRound();
   </script>
 </body>
 </html>
