@@ -1,1 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tabor Bingo</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #101828;
+      color: #fff;
+      text-align: center;
+      margin: 0;
+      padding: 16px;
+    }
+    h2 { margin: 8px 0; color: #facc15; }
+    #ball {
+      font-size: 28px;
+      font-weight: bold;
+      background: #ef4444;
+      width: 68px;
+      height: 68px;
+      line-height: 68px;
+      border-radius: 50%;
+      margin: 12px auto;
+    }
+    button {
+      background: #22c55e;
+      color: #000;
+      border: none;
+      padding: 12px 20px;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 10px;
+      margin: 6px;
+      cursor: pointer;
+    }
+    button.secondary { background: #38bdf8; }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      max-width: 340px;
+      margin: 16px auto;
+    }
+    .header {
+      font-weight: bold;
+      color: #facc15;
+      padding: 8px 0;
+    }
+    .cell {
+      background: #1e293b;
+      padding: 14px 0;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 16px;
+      user-select: none;
+    }
+    .cell.marked {
+      background: #22c55e;
+      color: #000;
+    }
+    #status {
+      margin-top: 12px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #facc15;
+    }
+  </style>
+</head>
+<body>
+  <h2>Tabor Bingo</h2>
+  <div id="ball">--</div>
+  <button onclick="drawBall()">Draw Number</button>
+  <button class="secondary" onclick="newCard()">New Card</button>
+  <div class="board" id="board"></div>
+  <div id="status">Tap numbers as they are called!</div>
+
+  <script>
+    if (window.Telegram && Telegram.WebApp) {
+      Telegram.WebApp.ready();
+      Telegram.WebApp.expand();
+    }
+
+    let pool = [];
+    let grid = [];
+    let marked = [];
+
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function newCard() {
+      pool = shuffle(Array.from({ length: 75 }, (_, i) => i + 1));
+      document.getElementById("ball").textContent = "--";
+      document.getElementById("status").textContent = "Tap numbers as they are called!";
+      grid = Array.from({ length: 5 }, () => Array(5).fill(0));
+      marked = Array.from({ length: 5 }, () => Array(5).fill(false));
+
+      for (let c = 0; c < 5; c++) {
+        const nums = shuffle(Array.from({ length: 15 }, (_, i) => c * 15 + i + 1)).slice(0, 5);
+        for (let r = 0; r < 5; r++) {
+          grid[r][c] = nums[r];
+        }
+      }
+      grid[2][2] = "FREE";
+      marked[2][2] = true;
+      render();
+    }
+
+    function render() {
+      const board = document.getElementById("board");
+      board.innerHTML = "";
+      ["B", "I", "N", "G", "O"].forEach(letter => {
+        const h = document.createElement("div");
+        h.className = "header";
+        h.textContent = letter;
+        board.appendChild(h);
+      });
+
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 5; c++) {
+          const cell = document.createElement("div");
+          cell.className = "cell" + (marked[r][c] ? " marked" : "");
+          cell.textContent = grid[r][c];
+          cell.onclick = () => {
+            if (grid[r][c] === "FREE") return;
+            marked[r][c] = !marked[r][c];
+            render();
+            checkWin();
+          };
+          board.appendChild(cell);
+        }
+      }
+    }
+
+    function drawBall() {
+      if (pool.length === 0) {
+        document.getElementById("status").textContent = "All 75 numbers drawn!";
+        return;
+      }
+      const n = pool.pop();
+      const letters = ["B", "I", "N", "G", "O"];
+      const prefix = letters[Math.floor((n - 1) / 15)];
+      document.getElementById("ball").textContent = prefix + n;
+    }
+
+    function checkWin() {
+      let win = false;
+      for (let i = 0; i < 5; i++) {
+        if (marked[i].every(Boolean)) win = true;
+        if ([0, 1, 2, 3, 4].every(r => marked[r][i])) win = true;
+      }
+      if ([0, 1, 2, 3, 4].every(i => marked[i][i])) win = true;
+      if ([0, 1, 2, 3, 4].every(i => marked[i][4 - i])) win = true;
+      if (win) {
+        document.getElementById("status").textContent = "BINGO! You Win!";
+      }
+    }
+
+    newCard();
+  </script>
+</body>
+</html>
 
